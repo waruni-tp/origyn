@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.env
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# ML artifacts (large files, don't commit raw datasets/models yet)
+ml/data/
+ml/models/*.joblib
+ml/models/*.pkl
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
