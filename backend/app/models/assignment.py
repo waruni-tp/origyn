@@ -1,0 +1,23 @@
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum, func
+from sqlalchemy.orm import relationship
+import enum
+
+from app.database import Base
+
+
+class AssignmentType(str, enum.Enum):
+    individual = "individual"
+    group = "group"
+
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(255), nullable=True)
+    assignment_type = Column(Enum(AssignmentType), nullable=False)
+    extracted_text = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    owner = relationship("User", backref="assignments")
