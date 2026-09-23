@@ -3,6 +3,8 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
 import { useAuth } from "./context/AuthContext";
+import SubmitAssignmentPage from "./pages/SubmitAssignmentPage";
+import ReportPage from "./pages/ReportPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -33,6 +35,22 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/submit"
+  element={
+    <ProtectedRoute>
+      <SubmitAssignmentPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/report/:id"
+  element={
+    <ProtectedRoute>
+      <ReportPage />
+    </ProtectedRoute>
+  }
+/>
       </Routes>
     </div>
   );
