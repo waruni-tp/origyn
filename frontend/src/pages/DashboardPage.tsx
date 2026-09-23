@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function DashboardPage() {
@@ -18,6 +19,12 @@ export default function DashboardPage() {
         <div className="bg-slate-800 rounded-lg p-6">
           <p className="text-slate-300">Welcome, {user?.full_name || user?.email}!</p>
           <p className="text-slate-500 text-sm mt-2">Assignment submission coming in Phase 5.</p>
+          <Link
+  to="/submit"
+  className="inline-block mt-4 px-4 py-2 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+>
+  Submit an Assignment
+</Link>
         </div>
       </div>
     </div>
