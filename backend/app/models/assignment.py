@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum, func
+from sqlalchemy import Column, Float, Integer, String, Text, DateTime, ForeignKey, Enum, func
 from sqlalchemy.orm import relationship
 import enum
 
@@ -18,6 +18,8 @@ class Assignment(Base):
     title = Column(String(255), nullable=True)
     assignment_type = Column(Enum(AssignmentType), nullable=False)
     extracted_text = Column(Text, nullable=False)
+    ai_written_percent = Column(Float, nullable=True)
+    human_written_percent = Column(Float, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     owner = relationship("User", backref="assignments")

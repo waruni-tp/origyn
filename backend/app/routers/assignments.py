@@ -6,6 +6,7 @@ from app.models.user import User
 from app.models.assignment import Assignment, AssignmentType
 from app.schemas.assignment import AssignmentResponse
 from app.services.auth_service import get_current_user
+from app.services.prediction_service import predict_ai_probability
 from app.services.extraction_service import (
     extract_text_from_pdf,
     extract_text_from_docx,
@@ -70,12 +71,17 @@ async def submit_assignment(
             detail="No readable text found in the submission.",
         )
 
+    prediction = predict_ai_probability(cleaned)
+
     new_assignment = Assignment(
         owner_id=current_user.id,
         title=title,
         assignment_type=assignment_type,
         extracted_text=cleaned,
+        ai_written_percent=prediction["ai_written_percent"],
+        human_written_percent=prediction["human_written_percent"],
     )
+
     db.add(new_assignment)
     db.commit()
     db.refresh(new_assignment)
