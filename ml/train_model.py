@@ -11,8 +11,12 @@ RANDOM_STATE = 42
 
 
 def main():
-    print("Loading feature dataset...")
-    df = pd.read_csv("data/hc3_features.csv")
+    print("Loading feature datasets...")
+    hc3_df = pd.read_csv("data/hc3_features.csv")
+    essays_df = pd.read_csv("data/essays_features.csv")
+
+    df = pd.concat([hc3_df, essays_df], ignore_index=True)
+    print(f"Combined dataset: {len(df)} samples ({len(hc3_df)} HC3 + {len(essays_df)} essays)")
 
     X = df.drop(columns=["label"])
     y = df["label"]
