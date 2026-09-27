@@ -88,6 +88,11 @@ def extract_embedding(text: str) -> np.ndarray:
     embedding = model.encode(text, convert_to_numpy=True)
     return embedding
 
+def get_embeddings_batch(texts: list[str]) -> np.ndarray:
+    """Generate embeddings for many texts at once -- far faster than one at a time."""
+    model = get_embedding_model()
+    return model.encode(texts, batch_size=64, show_progress_bar=True, convert_to_numpy=True)
+
 def extract_all_features(text: str) -> dict:
     """Run the full feature extraction pipeline on a piece of text."""
     doc = nlp(text)
