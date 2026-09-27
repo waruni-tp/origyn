@@ -50,6 +50,30 @@ This model's ~93% accuracy is a genuine, reproducible result on the HC3 test set
 
 These limitations are consistent with the broader academic and industry understanding that no current AI-text detector is fully reliable, which is why Origyn frames its output as a review aid for the student, not a verdict.
 
+## Known Issue — Bias Against Formal/Technical Writing (TODO: Revisit)
+
+**Status: Open, planned to be addressed before final submission of this project.**
+
+Testing revealed that formal, technical, or ESL-style human writing (e.g. an engineering
+project proposal) is frequently misclassified as AI-written with very high confidence
+(95%+), even after retraining with a more diverse, essay-focused dataset
+(`artem9k/ai-text-detection-pile`) alongside the original HC3 data.
+
+This appears to be an instance of a documented, industry-wide problem: Liang et al. (2023,
+*Patterns*), "GPT detectors are biased against non-native English writers," found that
+popular AI-detection tools (including commercial products like GPTZero and Turnitin)
+systematically flag low-perplexity, formally-structured writing as AI-generated at much
+higher rates -- because both non-native speakers and LLMs tend to produce more
+statistically predictable phrasing than typical casual native-speaker writing.
+
+**Planned next steps:**
+- Investigate calibrating the model's decision threshold rather than relying on a raw
+  50/50 split, possibly introducing a "borderline / inconclusive" confidence band
+- Explore sourcing or building a dataset of formal academic/technical writing (e.g.
+  engineering reports, research proposals) paired with AI-generated equivalents on
+  similar topics, to directly target this gap
+- Revisit after the rest of the application is feature-complete
+
 ## Reproducing This Model
 
 ```bash

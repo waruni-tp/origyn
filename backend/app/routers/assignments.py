@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 from app.models.assignment import Assignment, AssignmentType
+from app.models.passage import Passage
+from app.services.passage_service import analyze_passages
 from app.schemas.assignment import AssignmentResponse
 from app.services.auth_service import get_current_user
 from app.services.prediction_service import predict_ai_probability
@@ -72,6 +74,7 @@ async def submit_assignment(
         )
 
     prediction = predict_ai_probability(cleaned)
+    passage_results = analyze_passages(cleaned)
 
     new_assignment = Assignment(
         owner_id=current_user.id,
@@ -83,6 +86,20 @@ async def submit_assignment(
     )
 
     db.add(new_assignment)
+    db.commit()
+    db.refresh(new_assignment)
+
+    for passage_data in passage_results:
+        passage = Passage(
+            assignment_id=new_assignment.id,
+            text=passage_data["text"],
+            order_index=passage_data["order_index"],
+            ai_written_percent=passage_data["ai_written_percent"],
+            is_flagged=passage_data["is_flagged"],
+            flag_reason=passage_data["flag_reason"],
+        )
+        db.add(passage)
+
     db.commit()
     db.refresh(new_assignment)
 

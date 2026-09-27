@@ -1,5 +1,5 @@
 from app.database import Base, engine
-from app.models import user, assignment  # noqa: F401 -- imports needed so SQLAlchemy registers the models
+from app.models import user, assignment, passage  # noqa: F401 -- imports needed so SQLAlchemy registers the models
 
 def init_db():
     Base.metadata.create_all(bind=engine)
