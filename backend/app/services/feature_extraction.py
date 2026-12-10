@@ -108,3 +108,22 @@ def extract_all_features(text: str) -> dict:
         features[f"embedding_{i}"] = float(value)
 
     return features
+
+
+def extract_style_profile_features(text: str) -> dict:
+    """
+    Extract only the interpretable style features (no embeddings) used for
+    personal writing-style comparison -- content/topic shouldn't affect this,
+    only *how* someone writes.
+    """
+    doc = nlp(text)
+    features = {}
+    features.update(extract_basic_stats(text, doc))
+    features.update(extract_vocabulary_features(doc))
+    features.update(extract_readability_features(text))
+    features.update(extract_style_features(text, doc))
+    # Drop raw counts that scale with document length, not writing style
+    features.pop("num_sentences", None)
+    features.pop("num_words", None)
+    features.pop("unique_word_count", None)
+    return features

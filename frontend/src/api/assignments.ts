@@ -1,4 +1,18 @@
+
+import { api } from "./client";
+
 export type AssignmentType = "individual" | "group";
+
+export interface AssignmentSummary {
+  id: number;
+  title: string | null;
+  assignment_type: AssignmentType;
+  created_at: string;
+  word_count: number;
+  is_writing_sample: boolean;
+  writing_sample_eligible: boolean;
+  eligibility_message: string;
+}
 
 export interface AssignmentResponse {
   id: number;
@@ -6,9 +20,29 @@ export interface AssignmentResponse {
   assignment_type: AssignmentType;
   extracted_text: string;
   created_at: string;
+  ai_written_percent?: number | null;
+  human_written_percent?: number | null;
+  writing_consistency_percent?: number | null;
+  profile_status?: string | null;
+  profile_message?: string | null;
+  is_writing_sample?: boolean;
 }
 
 const API_BASE_URL = "http://127.0.0.1:8000";
+
+export async function getAssignments(): Promise<AssignmentSummary[]> {
+  return api.get<AssignmentSummary[]>("/assignments");
+}
+
+export async function updateWritingSampleSelection(
+  assignmentId: number,
+  isWritingSample: boolean
+): Promise<AssignmentSummary> {
+  return api.patch<AssignmentSummary>(
+    `/assignments/${assignmentId}/writing-sample`,
+    { is_writing_sample: isWritingSample }
+  );
+}
 
 export async function submitAssignment(params: {
   assignmentType: AssignmentType;
@@ -32,17 +66,19 @@ export async function submitAssignment(params: {
     method: "POST",
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      // Note: no Content-Type header here -- the browser sets it automatically
-      // for FormData, including the required multipart boundary string.
     },
     body: formData,
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({ detail: "Submission failed" }));
+    const errorData = await response
+      .json()
+      .catch(() => ({ detail: "Submission failed" }));
+
     const message = Array.isArray(errorData.detail)
       ? errorData.detail.map((e: { msg: string }) => e.msg).join(", ")
       : errorData.detail;
+
     throw new Error(message || "Submission failed");
   }
 

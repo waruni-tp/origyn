@@ -25,6 +25,12 @@ export default function DashboardPage() {
 >
   Submit an Assignment
 </Link>
+<Link
+  to="/writing-samples"
+  className="inline-block mt-4 ml-3 px-4 py-2 rounded bg-slate-700 text-white text-sm font-medium hover:bg-slate-600"
+>
+  Manage Writing Samples
+</Link>
         </div>
       </div>
     </div>
