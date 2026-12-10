@@ -3,6 +3,15 @@ import { api } from "./client";
 
 export type AssignmentType = "individual" | "group";
 
+export interface PassageResponse {
+  id: number;
+  text: string;
+  order_index: number;
+  ai_written_percent: number;
+  is_flagged: boolean;
+  flag_reason: string | null;
+}
+
 export interface AssignmentSummary {
   id: number;
   title: string | null;
@@ -27,6 +36,7 @@ export interface AssignmentResponse {
   profile_message?: string | null;
   is_writing_sample?: boolean;
   collaborators?: string[] | null;
+  passages?: PassageResponse[];
 }
 
 const API_BASE_URL = "http://127.0.0.1:8000";
