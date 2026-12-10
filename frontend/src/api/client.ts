@@ -1,3 +1,4 @@
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 interface ApiError {
@@ -20,10 +21,14 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    const errorData: ApiError = await response.json().catch(() => ({ detail: "An error occurred" }));
+    const errorData: ApiError = await response
+      .json()
+      .catch(() => ({ detail: "An error occurred" }));
+
     const message = Array.isArray(errorData.detail)
       ? errorData.detail.map((e) => e.msg).join(", ")
       : errorData.detail;
+
     throw new Error(message || "An error occurred");
   }
 
@@ -31,7 +36,18 @@ async function request<T>(
 }
 
 export const api = {
-  get: <T>(endpoint: string) => request<T>(endpoint, { method: "GET" }),
+  get: <T>(endpoint: string) =>
+    request<T>(endpoint, { method: "GET" }),
+
   post: <T>(endpoint: string, body: unknown) =>
-    request<T>(endpoint, { method: "POST", body: JSON.stringify(body) }),
+    request<T>(endpoint, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  patch: <T>(endpoint: string, body: unknown) =>
+    request<T>(endpoint, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 };
