@@ -26,6 +26,7 @@ export interface AssignmentResponse {
   profile_status?: string | null;
   profile_message?: string | null;
   is_writing_sample?: boolean;
+  collaborators?: string[] | null;
 }
 
 const API_BASE_URL = "http://127.0.0.1:8000";
@@ -49,12 +50,20 @@ export async function submitAssignment(params: {
   title: string;
   pastedText?: string;
   file?: File;
+  collaborators?: string[];
 }): Promise<AssignmentResponse> {
   const token = localStorage.getItem("access_token");
   const formData = new FormData();
 
   formData.append("assignment_type", params.assignmentType);
   formData.append("title", params.title);
+
+  if (params.assignmentType === "group") {
+    formData.append(
+      "collaborators_json",
+      JSON.stringify(params.collaborators ?? [])
+    );
+  }
 
   if (params.file) {
     formData.append("file", params.file);
@@ -83,4 +92,10 @@ export async function submitAssignment(params: {
   }
 
   return response.json();
+}
+
+export async function getAssignment(
+  assignmentId: number
+): Promise<AssignmentResponse> {
+  return api.get<AssignmentResponse>(`/assignments/${assignmentId}`);
 }
