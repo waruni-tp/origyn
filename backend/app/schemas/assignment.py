@@ -18,6 +18,7 @@ class AssignmentResponse(BaseModel):
     profile_status: str | None
     profile_message: str | None
     is_writing_sample: bool
+    collaborators: list[str] | None = None
     passages: list[PassageResponse] = Field(default_factory=list)
     created_at: datetime
 

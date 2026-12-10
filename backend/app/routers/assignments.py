@@ -1,5 +1,15 @@
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
+import json
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -32,6 +42,69 @@ router = APIRouter(prefix="/assignments", tags=["assignments"])
 
 MAX_FILE_SIZE_MB = 10
 MIN_WRITING_SAMPLE_WORDS = 200
+MAX_COLLABORATORS = 20
+MAX_COLLABORATOR_NAME_LENGTH = 100
+
+
+def clean_collaborator_names(
+    collaborators_json: str | None,
+) -> list[str]:
+    """Validate and clean collaborator names submitted for a group assignment."""
+
+    if not collaborators_json:
+        return []
+
+    try:
+        names = json.loads(collaborators_json)
+    except json.JSONDecodeError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid collaborator data.",
+        )
+
+    if not isinstance(names, list):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Collaborators must be provided as a list of names.",
+        )
+
+    if len(names) > MAX_COLLABORATORS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"You can add a maximum of {MAX_COLLABORATORS} collaborators.",
+        )
+
+    cleaned_names = []
+    seen_names = set()
+
+    for name in names:
+        if not isinstance(name, str):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Each collaborator name must be text.",
+            )
+
+        cleaned_name = name.strip()
+
+        if not cleaned_name:
+            continue
+
+        if len(cleaned_name) > MAX_COLLABORATOR_NAME_LENGTH:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Each collaborator name must contain no more than "
+                    f"{MAX_COLLABORATOR_NAME_LENGTH} characters."
+                ),
+            )
+
+        normalized_name = cleaned_name.casefold()
+
+        if normalized_name not in seen_names:
+            seen_names.add(normalized_name)
+            cleaned_names.append(cleaned_name)
+
+    return cleaned_names
 
 
 def build_assignment_summary(assignment: Assignment) -> dict:
@@ -87,6 +160,33 @@ def list_assignments(
         for assignment in assignments
     ]
 
+@router.get(
+    "/{assignment_id}",
+    response_model=AssignmentResponse,
+)
+def get_assignment(
+    assignment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Retrieve one of the authenticated student's own assignments."""
+
+    assignment = (
+        db.query(Assignment)
+        .filter(
+            Assignment.id == assignment_id,
+            Assignment.owner_id == current_user.id,
+        )
+        .first()
+    )
+
+    if assignment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Assignment not found.",
+        )
+
+    return assignment
 
 @router.patch(
     "/{assignment_id}/writing-sample",
@@ -154,6 +254,7 @@ async def submit_assignment(
     assignment_type: AssignmentType = Form(...),
     title: str | None = Form(None),
     pasted_text: str | None = Form(None),
+    collaborators_json: str | None = Form(None),
     file: UploadFile | None = File(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -169,6 +270,12 @@ async def submit_assignment(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Provide either a file or pasted text, not both.",
         )
+
+    # Collaborators are metadata for group assignments only.
+    if assignment_type == AssignmentType.group:
+        collaborator_names = clean_collaborator_names(collaborators_json)
+    else:
+        collaborator_names = []
 
     if file:
         file_bytes = await file.read()
@@ -243,6 +350,7 @@ async def submit_assignment(
         profile_status=consistency["profile_status"],
         profile_message=consistency["message"],
         is_writing_sample=False,
+        collaborators=collaborator_names,
     )
 
     try:
