@@ -6,6 +6,7 @@ import DashboardPage from "./pages/DashboardPage";
 import SubmitAssignmentPage from "./pages/SubmitAssignmentPage";
 import ReportPage from "./pages/ReportPage";
 import WritingSamplesPage from "./pages/WritingSamplesPage";
+import AssignmentHistoryPage from "./pages/AssignmentHistoryPage";
 import { useAuth } from "./context/AuthContext";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -66,6 +67,15 @@ function App() {
           element={
             <ProtectedRoute>
               <WritingSamplesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute>
+              <AssignmentHistoryPage />
             </ProtectedRoute>
           }
         />
