@@ -1,93 +1,127 @@
+
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi } from "../api/auth";
+import AuthLayout from "../components/layout/AuthLayout";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setError(null);
     setIsSubmitting(true);
 
     try {
-      await authApi.register({ email, password, full_name: fullName || undefined });
+      await authApi.register({
+        full_name: fullName.trim() || undefined,
+        email: email.trim(),
+        password,
+      });
+
       navigate("/login");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(
+        err instanceof Error ? err.message : "Registration failed"
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm bg-slate-800 rounded-lg p-8 shadow-lg">
-        <h1 className="text-2xl font-bold text-white mb-6">Create an account</h1>
+    <AuthLayout
+      eyebrow="GET STARTED"
+      title="Create your account"
+      description="Enter your details below to create your Origyn account."
+      sideContent={
+        <>
+          <h2 className="text-3xl font-semibold tracking-tight">
+            Welcome Back!
+          </h2>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-900/50 border border-red-700 rounded text-red-200 text-sm">
-            {error}
-          </div>
-        )}
+          <p className="mt-4 max-w-[260px] text-sm leading-6 text-white/80">
+            Already have an account? Sign in to continue where you left off.
+          </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm text-slate-300 mb-1">Full Name (optional)</label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-slate-300 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-slate-300 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500"
-            />
-            <p className="text-xs text-slate-400 mt-1">
-              At least 8 characters, with uppercase, lowercase, a number, and a symbol.
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-2 rounded bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+          <Link
+            to="/login"
+            className="mt-8 flex h-11 w-40 items-center justify-center rounded-full border border-white/80 text-xs font-semibold tracking-[0.12em] text-white transition-all duration-200 hover:bg-white hover:text-[#8271B8]"
           >
-            {isSubmitting ? "Creating account..." : "Register"}
-          </button>
-        </form>
-
-        <p className="text-sm text-slate-400 mt-4 text-center">
+            SIGN IN
+          </Link>
+        </>
+      }
+      mobileFooter={
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Already have an account?{" "}
-          <Link to="/login" className="text-blue-400 hover:underline">
+          <Link
+            to="/login"
+            className="font-semibold text-[#8271B8] hover:underline dark:text-[#B7A8EB]"
+          >
             Log in
           </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Input
+          label="Full name"
+          name="fullName"
+          type="text"
+          autoComplete="name"
+          placeholder="Enter your full name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+        />
+
+        <Input
+          label="Email address"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          required
+          autoComplete="new-password"
+          placeholder="Create a strong password"
+          hint="At least 8 characters, including uppercase, lowercase, a number, and a symbol."
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <div className="pt-1">
+          <Button type="submit" loading={isSubmitting}>
+            Create account
+          </Button>
+        </div>
+      </form>
+    </AuthLayout>
   );
 }

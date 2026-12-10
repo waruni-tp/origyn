@@ -1,23 +1,33 @@
+
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
+import AuthLayout from "../components/layout/AuthLayout";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setError(null);
     setIsSubmitting(true);
 
     try {
-      const { access_token } = await authApi.login({ email, password });
+      const { access_token } = await authApi.login({
+        email: email.trim(),
+        password,
+      });
+
       await login(access_token);
       navigate("/dashboard");
     } catch (err) {
@@ -28,55 +38,78 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm bg-slate-800 rounded-lg p-8 shadow-lg">
-        <h1 className="text-2xl font-bold text-white mb-6">Log in to Origyn</h1>
+    <AuthLayout
+      eyebrow="WELCOME BACK"
+      title="Sign in to your account"
+      description="Enter your credentials below to access your Origyn account."
+      sideContent={
+        <>
+          <h2 className="text-3xl font-semibold tracking-tight">
+            Welcome to Origyn!
+          </h2>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-900/50 border border-red-700 rounded text-red-200 text-sm">
-            {error}
-          </div>
-        )}
+          <p className="mt-4 max-w-[260px] text-sm leading-6 text-white/80">
+            New to Origyn? Create an account to get started.
+          </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm text-slate-300 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-slate-300 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-slate-700 text-white border border-slate-600 focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-2 rounded bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+          <Link
+            to="/register"
+            className="mt-8 flex h-11 w-40 items-center justify-center rounded-full border border-white/80 text-xs font-semibold tracking-[0.12em] text-white transition-all duration-200 hover:bg-white hover:text-[#8271B8]"
           >
-            {isSubmitting ? "Logging in..." : "Log in"}
-          </button>
-        </form>
-
-        <p className="text-sm text-slate-400 mt-4 text-center">
+            SIGN UP
+          </Link>
+        </>
+      }
+      mobileFooter={
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Don't have an account?{" "}
-          <Link to="/register" className="text-blue-400 hover:underline">
-            Register
+          <Link
+            to="/register"
+            className="font-semibold text-[#8271B8] hover:underline dark:text-[#B7A8EB]"
+          >
+            Sign up
           </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Input
+          label="Email address"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <div className="pt-1">
+          <Button type="submit" loading={isSubmitting}>
+            Sign in
+          </Button>
+        </div>
+      </form>
+    </AuthLayout>
   );
 }
