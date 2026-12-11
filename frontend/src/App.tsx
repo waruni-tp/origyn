@@ -14,8 +14,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-white">
-        Loading...
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F4FA] text-slate-600 dark:bg-[#201E2C] dark:text-slate-300">
+        Loading Origyn...
       </div>
     );
   }
@@ -29,9 +29,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-[#F6F4FA] dark:bg-[#201E2C]">
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
+
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
@@ -42,15 +43,27 @@ function App() {
               <DashboardPage />
             </ProtectedRoute>
           }
+        >
+          <Route index element={<Navigate to="submit" replace />} />
+          <Route path="submit" element={<SubmitAssignmentPage />} />
+          <Route path="history" element={<AssignmentHistoryPage />} />
+          <Route path="writing-samples" element={<WritingSamplesPage />} />
+        </Route>
+
+        {/* Redirect previous dashboard URLs */}
+        <Route
+          path="/submit"
+          element={<Navigate to="/dashboard/submit" replace />}
         />
 
         <Route
-          path="/submit"
-          element={
-            <ProtectedRoute>
-              <SubmitAssignmentPage />
-            </ProtectedRoute>
-          }
+          path="/history"
+          element={<Navigate to="/dashboard/history" replace />}
+        />
+
+        <Route
+          path="/writing-samples"
+          element={<Navigate to="/dashboard/writing-samples" replace />}
         />
 
         <Route
@@ -62,23 +75,7 @@ function App() {
           }
         />
 
-        <Route
-          path="/writing-samples"
-          element={
-            <ProtectedRoute>
-              <WritingSamplesPage />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/history"
-          element={
-            <ProtectedRoute>
-              <AssignmentHistoryPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </div>
   );
