@@ -41,9 +41,11 @@ export interface AssignmentResponse {
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
+
 export async function getAssignments(): Promise<AssignmentSummary[]> {
   return api.get<AssignmentSummary[]>("/assignments");
 }
+
 
 export async function updateWritingSampleSelection(
   assignmentId: number,
@@ -54,6 +56,36 @@ export async function updateWritingSampleSelection(
     { is_writing_sample: isWritingSample }
   );
 }
+
+
+export async function deleteAssignment(
+  assignmentId: number
+): Promise<void> {
+  const token = localStorage.getItem("access_token");
+
+  const response = await fetch(
+    `${API_BASE_URL}/assignments/${assignmentId}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response
+      .json()
+      .catch(() => ({ detail: "Unable to delete assignment." }));
+
+    const message = Array.isArray(errorData.detail)
+      ? errorData.detail.map((e: { msg: string }) => e.msg).join(", ")
+      : errorData.detail;
+
+    throw new Error(message || "Unable to delete assignment.");
+  }
+}
+
 
 export async function submitAssignment(params: {
   assignmentType: AssignmentType;
@@ -103,6 +135,7 @@ export async function submitAssignment(params: {
 
   return response.json();
 }
+
 
 export async function getAssignment(
   assignmentId: number

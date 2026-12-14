@@ -160,6 +160,7 @@ def list_assignments(
         for assignment in assignments
     ]
 
+
 @router.get(
     "/{assignment_id}",
     response_model=AssignmentResponse,
@@ -187,6 +188,52 @@ def get_assignment(
         )
 
     return assignment
+
+
+@router.delete("/{assignment_id}")
+def delete_assignment(
+    assignment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Permanently delete one of the authenticated student's assignments."""
+
+    assignment = (
+        db.query(Assignment)
+        .filter(
+            Assignment.id == assignment_id,
+            Assignment.owner_id == current_user.id,
+        )
+        .first()
+    )
+
+    if assignment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Assignment not found.",
+        )
+
+    try:
+        # Delete dependent passages first because the foreign key
+        # does not currently have an ON DELETE CASCADE rule.
+        db.query(Passage).filter(
+            Passage.assignment_id == assignment.id
+        ).delete(synchronize_session=False)
+
+        # Delete the assignment after its passages.
+        db.delete(assignment)
+
+        # Both operations are committed together.
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "message": "Assignment and its passages deleted successfully."
+    }
+
 
 @router.patch(
     "/{assignment_id}/writing-sample",
